@@ -106,6 +106,10 @@ test("always uses the spacing of live chat", () => {
 	expect(larger).toContain("font-size: 20px; line-height: 1.5");
 });
 
+test("lets a message wrap after the colon instead of inside its first word", () => {
+	expect(createOptionsStyle(DEFAULT_OPTIONS)).toContain('::after { content: "\\200B"; }');
+});
+
 test("hides timestamps only when they are turned off", () => {
 	expect(createOptionsStyle(DEFAULT_OPTIONS)).not.toContain("display: none");
 	const withoutTimestamps = createOptionsStyle({ ...DEFAULT_OPTIONS, vodChatTimestampsEnabled: false });

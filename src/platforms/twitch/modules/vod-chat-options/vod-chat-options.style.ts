@@ -19,6 +19,9 @@ const LIVE_CHAT_SPACING = `
 	${MESSAGE} .video-chat__message-menu { position: absolute; top: 4px; inset-inline-end: 0; }
 `;
 
+// Twitch puts no space after the colon. Behind a long name, the first word would break in the middle.
+const BREAK_AFTER_COLON = `${CHAT} .video-chat__message > span:first-child::after { content: "\\200B"; }`;
+
 export function clampFontSize(size: number): number {
 	if (!Number.isFinite(size)) return DEFAULT_OPTIONS.vodChatFontSize;
 	return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size)));
@@ -40,6 +43,7 @@ export function createOptionsStyle({ vodChatFontSize, vodChatTimestampsEnabled }
 		: `${TIMESTAMP} { display: none !important; }`;
 	return `
 		${LIVE_CHAT_SPACING}
+		${BREAK_AFTER_COLON}
 		${CHAT} { font-size: ${vodChatFontSize}px; line-height: ${lineHeight}; }
 		${timestamp}
 	`;
