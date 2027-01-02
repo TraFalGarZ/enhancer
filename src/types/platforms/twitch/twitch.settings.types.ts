@@ -45,6 +45,8 @@ export type TwitchSettings = {
 	performancePatchesEnabled: boolean;
 	hideStories: boolean;
 	sidebarNotInterestedEnabled: boolean;
+	vodChatFontSizeEnabled: boolean;
+	vodChatFontSize: number;
 };
 
 export type TwitchSettingsEvents = {

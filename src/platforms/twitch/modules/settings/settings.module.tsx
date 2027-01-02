@@ -167,6 +167,15 @@ export default class SettingsModule extends TwitchModule {
 			...chatImagesSettings(CATEGORY.CHAT, this.settingsCache()),
 			chatMessageGroupingSetting(CATEGORY.CHAT),
 			{
+				id: "vodChatFontSizeEnabled",
+				title: t("settings.vodChatTextSize.title"),
+				description: t("settings.vodChatTextSize.description"),
+				type: "toggle",
+				categoryId: CATEGORY.CHAT,
+				section: t(SETTING_SECTION.MESSAGES),
+				tags: ["Chat font size", "Replay"],
+			},
+			{
 				id: "chatJoinLeaveEnabled",
 				title: t("settings.joinLeave.title"),
 				description: t("settings.joinLeave.description"),
