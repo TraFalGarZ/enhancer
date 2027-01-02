@@ -2,4 +2,4 @@
 "enhancer": minor
 ---
 
-Twitch: Change the text size of VOD chat and hide its timestamps with a gear button above the chat.
+Twitch: Give VOD chat the spacing of live chat, and change its text size or hide its timestamps with a gear button.

@@ -4,7 +4,13 @@ import { ACCENT } from "$shared/theme/accent.ts";
 import type { VodChatOptions } from "$types/platforms/twitch/twitch.settings.types.ts";
 import { useEffect, useRef, useState } from "preact/hooks";
 import styled from "styled-components";
-import { createOptionsStyle, DEFAULT_OPTIONS, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./vod-chat-options.style.ts";
+import {
+	createOptionsStyle,
+	DEFAULT_OPTIONS,
+	isDefault,
+	MAX_FONT_SIZE,
+	MIN_FONT_SIZE,
+} from "./vod-chat-options.style.ts";
 
 interface VodChatOptionsComponentProps {
 	options: VodChatOptions;
@@ -44,11 +50,9 @@ export function VodChatOptionsComponent({ options, onChange }: VodChatOptionsCom
 		triggerRef.current?.focus();
 	};
 
-	const style = createOptionsStyle(options);
-
 	return (
 		<Root ref={rootRef} onKeyDown={handleKey}>
-			<style>{style}</style>
+			<style>{createOptionsStyle(options)}</style>
 			<TooltipComponent content={t("stream.vodChatOptions.title")} position="left">
 				<IconButton
 					ref={triggerRef}
@@ -73,7 +77,7 @@ export function VodChatOptionsComponent({ options, onChange }: VodChatOptionsCom
 							checked={options.vodChatTimestampsEnabled}
 							onChange={(vodChatTimestampsEnabled) => onChange({ vodChatTimestampsEnabled })}
 						/>
-						<ResetButton type="button" disabled={!style} onClick={() => onChange(DEFAULT_OPTIONS)}>
+						<ResetButton type="button" disabled={isDefault(options)} onClick={() => onChange(DEFAULT_OPTIONS)}>
 							{t("stream.vodChatOptions.reset")}
 						</ResetButton>
 					</Content>

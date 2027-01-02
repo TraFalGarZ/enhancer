@@ -4,7 +4,7 @@ import * as preact from "preact";
 
 (globalThis as { __channel__?: string }).__channel__ = "canary";
 const { default: VodChatOptionsModule } = await import("$twitch/modules/vod-chat-options/vod-chat-options.module.tsx");
-const { clampFontSize, createOptionsStyle, DEFAULT_OPTIONS, MAX_FONT_SIZE, MIN_FONT_SIZE } =
+const { clampFontSize, createOptionsStyle, DEFAULT_OPTIONS, isDefault, MAX_FONT_SIZE, MIN_FONT_SIZE } =
 	await import("$twitch/modules/vod-chat-options/vod-chat-options.style.ts");
 delete (globalThis as { __channel__?: string }).__channel__;
 
@@ -98,14 +98,24 @@ test("keeps text sizes in the supported range", () => {
 	expect(clampFontSize(undefined as never)).toBe(DEFAULT_OPTIONS.vodChatFontSize);
 });
 
-test("adds a style only for options that differ from Twitch", () => {
-	expect(createOptionsStyle(DEFAULT_OPTIONS)).toBe("");
+test("always uses the spacing of live chat", () => {
+	expect(createOptionsStyle(DEFAULT_OPTIONS)).toContain("padding: 4px 16px");
+	expect(createOptionsStyle(DEFAULT_OPTIONS)).toContain("font-size: 14px; line-height: 22px");
 	const larger = createOptionsStyle({ ...DEFAULT_OPTIONS, vodChatFontSize: 20 });
-	expect(larger).toContain("font-size: 20px");
-	expect(larger).not.toContain("display: none");
+	expect(larger).toContain("padding: 4px 16px");
+	expect(larger).toContain("font-size: 20px; line-height: 1.5");
+});
+
+test("hides timestamps only when they are turned off", () => {
+	expect(createOptionsStyle(DEFAULT_OPTIONS)).not.toContain("display: none");
 	const withoutTimestamps = createOptionsStyle({ ...DEFAULT_OPTIONS, vodChatTimestampsEnabled: false });
 	expect(withoutTimestamps).toContain(".vod-message__header { display: none !important; }");
-	expect(withoutTimestamps).not.toContain("font-size");
+});
+
+test("offers a reset only when an option was changed", () => {
+	expect(isDefault(DEFAULT_OPTIONS)).toBe(true);
+	expect(isDefault({ ...DEFAULT_OPTIONS, vodChatFontSize: 20 })).toBe(false);
+	expect(isDefault({ ...DEFAULT_OPTIONS, vodChatTimestampsEnabled: false })).toBe(false);
 });
 
 test("adds the button to the header once and again after Twitch replaces the header", () => {

@@ -88,7 +88,7 @@
 	"settings.messageGrouping.title": "Group messages",
 	"settings.messageGrouping.description": "Shows the name above the message and only once for messages sent in a row by the same person.",
 	"settings.vodChatOptions.title": "VOD Chat Options",
-	"settings.vodChatOptions.description": "Adds a gear button above the chat of a VOD to change its text size and hide the timestamps.",
+	"settings.vodChatOptions.description": "Adds a gear button above the chat of a VOD to change its text size and hide the timestamps. Messages also get the same spacing as in live chat.",
 	"settings.joinLeave.title": "Join and leave messages",
 	"settings.joinLeave.description": "Shows in chat who joined or left it.",
 	"settings.joinLeave.hint": "Twitch only sends this for chats with fewer than about 1,000 people.",

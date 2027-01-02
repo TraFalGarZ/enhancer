@@ -3,28 +3,44 @@ import type { VodChatOptions } from "$types/platforms/twitch/twitch.settings.typ
 
 export const MIN_FONT_SIZE = 10;
 export const MAX_FONT_SIZE = 24;
-/** What Twitch itself shows, so these values need no style. */
+/** What Twitch itself shows. */
 export const DEFAULT_OPTIONS: VodChatOptions = {
 	vodChatFontSize: TWITCH_DEFAULT_SETTINGS.vodChatFontSize,
 	vodChatTimestampsEnabled: TWITCH_DEFAULT_SETTINGS.vodChatTimestampsEnabled,
 };
 
-const CHAT_SELECTOR = ".video-chat__message-list-wrapper ul";
+const CHAT = ".video-chat__message-list-wrapper ul";
+const MESSAGE = `${CHAT} .vod-message:not(.vod-message--user-notice)`;
+const TIMESTAMP = `${CHAT} .vod-message__header`;
+
+// The values of live chat. Twitch reserves a column for the menu of a message, here it opens in the free space.
+const LIVE_CHAT_SPACING = `
+	${MESSAGE} { position: relative; padding: 4px 16px; }
+	${MESSAGE} .video-chat__message-menu { position: absolute; top: 4px; inset-inline-end: 0; }
+`;
 
 export function clampFontSize(size: number): number {
 	if (!Number.isFinite(size)) return DEFAULT_OPTIONS.vodChatFontSize;
 	return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size)));
 }
 
+export function isDefault(options: VodChatOptions): boolean {
+	return (
+		options.vodChatFontSize === DEFAULT_OPTIONS.vodChatFontSize &&
+		options.vodChatTimestampsEnabled === DEFAULT_OPTIONS.vodChatTimestampsEnabled
+	);
+}
+
 export function createOptionsStyle({ vodChatFontSize, vodChatTimestampsEnabled }: VodChatOptions): string {
+	// Live chat also has a fixed line height for its default size only.
+	const lineHeight = vodChatFontSize === DEFAULT_OPTIONS.vodChatFontSize ? "22px" : "1.5";
 	// Twitch sets the 12px and the layout of its timestamps with !important.
-	const rules: string[] = [];
-	if (vodChatFontSize !== DEFAULT_OPTIONS.vodChatFontSize) {
-		rules.push(
-			`${CHAT_SELECTOR} { font-size: ${vodChatFontSize}px; line-height: 1.5; }`,
-			`${CHAT_SELECTOR} .vod-message__header p { font-size: calc(1em * 12 / 14) !important; }`,
-		);
-	}
-	if (!vodChatTimestampsEnabled) rules.push(`${CHAT_SELECTOR} .vod-message__header { display: none !important; }`);
-	return rules.join("\n");
+	const timestamp = vodChatTimestampsEnabled
+		? `${TIMESTAMP} p { font-size: calc(1em * 12 / 14) !important; }`
+		: `${TIMESTAMP} { display: none !important; }`;
+	return `
+		${LIVE_CHAT_SPACING}
+		${CHAT} { font-size: ${vodChatFontSize}px; line-height: ${lineHeight}; }
+		${timestamp}
+	`;
 }
