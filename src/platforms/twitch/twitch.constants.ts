@@ -44,6 +44,7 @@ export const TWITCH_DEFAULT_SETTINGS: TwitchSettings = {
 	performancePatchesEnabled: false,
 	hideStories: false,
 	sidebarNotInterestedEnabled: true,
-	vodChatFontSizeEnabled: true,
+	vodChatOptionsEnabled: true,
 	vodChatFontSize: 14,
+	vodChatTimestampsEnabled: true,
 };

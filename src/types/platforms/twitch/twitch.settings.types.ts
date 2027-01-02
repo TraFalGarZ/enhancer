@@ -45,9 +45,12 @@ export type TwitchSettings = {
 	performancePatchesEnabled: boolean;
 	hideStories: boolean;
 	sidebarNotInterestedEnabled: boolean;
-	vodChatFontSizeEnabled: boolean;
+	vodChatOptionsEnabled: boolean;
 	vodChatFontSize: number;
+	vodChatTimestampsEnabled: boolean;
 };
+
+export type VodChatOptions = Pick<TwitchSettings, "vodChatFontSize" | "vodChatTimestampsEnabled">;
 
 export type TwitchSettingsEvents = {
 	[K in keyof TwitchSettings as `twitch:settings:${K & string}`]: (value: TwitchSettings[K]) => void | Promise<void>;

@@ -1,16 +1,28 @@
 import { TooltipComponent } from "$shared/components/tooltip/tooltip.component.tsx";
 import { t, textDirection } from "$shared/i18n/i18n.ts";
 import { ACCENT } from "$shared/theme/accent.ts";
+import type { VodChatOptions } from "$types/platforms/twitch/twitch.settings.types.ts";
 import { useEffect, useRef, useState } from "preact/hooks";
 import styled from "styled-components";
-import { createFontSizeStyle, DEFAULT_FONT_SIZE, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./vod-chat-font-size.style.ts";
+import { createOptionsStyle, DEFAULT_OPTIONS, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./vod-chat-options.style.ts";
 
-interface VodChatFontSizeComponentProps {
+interface VodChatOptionsComponentProps {
+	options: VodChatOptions;
+	onChange: (changes: Partial<VodChatOptions>) => void;
+}
+
+interface TextSizeOptionProps {
 	size: number;
 	onChange: (size: number) => void;
 }
 
-export function VodChatFontSizeComponent({ size, onChange }: VodChatFontSizeComponentProps) {
+interface ToggleOptionProps {
+	label: string;
+	checked: boolean;
+	onChange: (checked: boolean) => void;
+}
+
+export function VodChatOptionsComponent({ options, onChange }: VodChatOptionsComponentProps) {
 	const [open, setOpen] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const triggerRef = useRef<HTMLButtonElement>(null);
@@ -32,14 +44,16 @@ export function VodChatFontSizeComponent({ size, onChange }: VodChatFontSizeComp
 		triggerRef.current?.focus();
 	};
 
+	const style = createOptionsStyle(options);
+
 	return (
 		<Root ref={rootRef} onKeyDown={handleKey}>
-			<style>{createFontSizeStyle(size)}</style>
-			<TooltipComponent content={t("stream.vodChatTextSize.open")} position="left">
+			<style>{style}</style>
+			<TooltipComponent content={t("stream.vodChatOptions.title")} position="left">
 				<IconButton
 					ref={triggerRef}
 					type="button"
-					aria-label={t("stream.vodChatTextSize.open")}
+					aria-label={t("stream.vodChatOptions.title")}
 					aria-haspopup="dialog"
 					aria-expanded={open}
 					onClick={() => setOpen(!open)}
@@ -48,49 +62,76 @@ export function VodChatFontSizeComponent({ size, onChange }: VodChatFontSizeComp
 				</IconButton>
 			</TooltipComponent>
 			{open && (
-				<Panel role="dialog" aria-label={t("stream.vodChatTextSize.title")}>
+				<Panel role="dialog" aria-label={t("stream.vodChatOptions.title")}>
 					<Content dir={textDirection()}>
-						<Title>
-							{t("stream.vodChatTextSize.title")}
-							<span>{size}</span>
-						</Title>
-						<Controls>
-							<IconButton
-								type="button"
-								aria-label={t("stream.vodChatTextSize.smaller")}
-								disabled={size <= MIN_FONT_SIZE}
-								onClick={() => onChange(size - 1)}
-							>
-								<Letter $size={13}>A</Letter>
-							</IconButton>
-							<input
-								type="range"
-								aria-label={t("stream.vodChatTextSize.title")}
-								min={MIN_FONT_SIZE}
-								max={MAX_FONT_SIZE}
-								value={size}
-								onInput={(event) => onChange(event.currentTarget.valueAsNumber)}
-							/>
-							<IconButton
-								type="button"
-								aria-label={t("stream.vodChatTextSize.larger")}
-								disabled={size >= MAX_FONT_SIZE}
-								onClick={() => onChange(size + 1)}
-							>
-								<Letter $size={22}>A</Letter>
-							</IconButton>
-						</Controls>
-						<ResetButton
-							type="button"
-							disabled={size === DEFAULT_FONT_SIZE}
-							onClick={() => onChange(DEFAULT_FONT_SIZE)}
-						>
-							{t("stream.vodChatTextSize.reset")}
+						<TextSizeOption
+							size={options.vodChatFontSize}
+							onChange={(vodChatFontSize) => onChange({ vodChatFontSize })}
+						/>
+						<ToggleOption
+							label={t("stream.vodChatOptions.timestamps")}
+							checked={options.vodChatTimestampsEnabled}
+							onChange={(vodChatTimestampsEnabled) => onChange({ vodChatTimestampsEnabled })}
+						/>
+						<ResetButton type="button" disabled={!style} onClick={() => onChange(DEFAULT_OPTIONS)}>
+							{t("stream.vodChatOptions.reset")}
 						</ResetButton>
 					</Content>
 				</Panel>
 			)}
 		</Root>
+	);
+}
+
+function TextSizeOption({ size, onChange }: TextSizeOptionProps) {
+	return (
+		<div>
+			<Row>
+				{t("stream.vodChatOptions.textSize")}
+				<span>{size}</span>
+			</Row>
+			<Controls>
+				<IconButton
+					type="button"
+					aria-label={t("stream.vodChatOptions.smallerText")}
+					disabled={size <= MIN_FONT_SIZE}
+					onClick={() => onChange(size - 1)}
+				>
+					<Letter $size={13}>A</Letter>
+				</IconButton>
+				<input
+					type="range"
+					aria-label={t("stream.vodChatOptions.textSize")}
+					min={MIN_FONT_SIZE}
+					max={MAX_FONT_SIZE}
+					value={size}
+					onInput={(event) => onChange(event.currentTarget.valueAsNumber)}
+				/>
+				<IconButton
+					type="button"
+					aria-label={t("stream.vodChatOptions.largerText")}
+					disabled={size >= MAX_FONT_SIZE}
+					onClick={() => onChange(size + 1)}
+				>
+					<Letter $size={22}>A</Letter>
+				</IconButton>
+			</Controls>
+		</div>
+	);
+}
+
+function ToggleOption({ label, checked, onChange }: ToggleOptionProps) {
+	return (
+		<Row as="label">
+			{label}
+			<Switch
+				type="checkbox"
+				role="switch"
+				checked={checked}
+				aria-checked={checked}
+				onChange={(event) => onChange(event.currentTarget.checked)}
+			/>
+		</Row>
 	);
 }
 
@@ -171,12 +212,14 @@ const Panel = styled.div`
 const Content = styled.div`
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 12px;
 `;
 
-const Title = styled.div`
+const Row = styled.div`
 	display: flex;
+	align-items: center;
 	justify-content: space-between;
+	gap: 12px;
 	padding: 0 4px;
 	font-weight: 600;
 `;
@@ -191,6 +234,44 @@ const Controls = styled.div`
 		min-width: 0;
 		accent-color: ${ACCENT.base};
 		cursor: pointer;
+	}
+`;
+
+const Switch = styled.input`
+	position: relative;
+	flex-shrink: 0;
+	width: 34px;
+	height: 20px;
+	margin: 0;
+	appearance: none;
+	border-radius: 10px;
+	background: #83838f;
+	cursor: pointer;
+	transition: background 0.15s;
+
+	&::before {
+		content: "";
+		position: absolute;
+		inset-block-start: 3px;
+		inset-inline-start: 3px;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: #fff;
+		transition: inset-inline-start 0.15s;
+	}
+
+	&:checked {
+		background: ${ACCENT.base};
+	}
+
+	&:checked::before {
+		inset-inline-start: 17px;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-border-input-focus);
+		outline-offset: 2px;
 	}
 `;
 

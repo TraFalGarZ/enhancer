@@ -22,7 +22,7 @@ import PinStreamerModule from "$twitch/modules/pin-streamer/pin-streamer.module.
 import RealVideoTimeModule from "$twitch/modules/real-video-time/real-video-time.module.tsx";
 import SettingsButtonModule from "$twitch/modules/settings-button/settings-button.module.tsx";
 import SettingsModule from "$twitch/modules/settings/settings.module.tsx";
-import VodChatFontSizeModule from "$twitch/modules/vod-chat-font-size/vod-chat-font-size.module.tsx";
+import VodChatOptionsModule from "$twitch/modules/vod-chat-options/vod-chat-options.module.tsx";
 import WatchTimeModule from "$twitch/modules/watchtime/watchtime.module.tsx";
 import type { TwitchEvents } from "$types/platforms/twitch/twitch.events.types.ts";
 import type { TwitchSettings } from "$types/platforms/twitch/twitch.settings.types.ts";
@@ -97,7 +97,7 @@ export default class TwitchPlatform extends Platform<TwitchModule, TwitchEvents,
 			new ChatMentionSoundModule(...dependencies),
 			new ChatMessageGroupingModule(...dependencies),
 			new ChatJoinLeaveModule(...dependencies),
-			new VodChatFontSizeModule(...dependencies),
+			new VodChatOptionsModule(...dependencies),
 			new EmoteBarModule(...dependencies),
 			new AdditionalFontsModule(...dependencies),
 			new CrossPlatformFollowsSyncModule(...dependencies),
