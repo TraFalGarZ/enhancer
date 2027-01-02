@@ -14,8 +14,9 @@ const MESSAGE = `${CHAT} .vod-message:not(.vod-message--user-notice)`;
 const TIMESTAMP = `${CHAT} .vod-message__header`;
 
 // The values of live chat. Twitch reserves a column for the menu of a message, here it opens in the free space.
+// FrankerFaceZ rebuilds the messages and gives them its own padding with !important.
 const LIVE_CHAT_SPACING = `
-	${MESSAGE} { position: relative; padding: 4px 16px; }
+	${MESSAGE} { position: relative; padding: 4px 16px !important; }
 	${MESSAGE} .video-chat__message-menu { position: absolute; top: 4px; inset-inline-end: 0; }
 `;
 
